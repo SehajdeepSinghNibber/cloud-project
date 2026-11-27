@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: .                      # build the image from ./Dockerfile
+    env_file: .env                # secrets are read at runtime, never baked into the image
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      # "mongo" is the service name below; Docker's internal network resolves it
+      MONGO_URI: mongodb://mongo:27017/mern-ecommerce
+    ports:
+      - "${HOST_PORT:-5000}:5000"  # host port : container port (set HOST_PORT to change the left side)
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    # Limit MongoDB's memory cache so it fits on a small (1 GB RAM) EC2 instance
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    # No "ports:" section on purpose: MongoDB is reachable only by the backend
+    # over Docker's internal network, never from the internet.
+    volumes:
+      - mongo-data:/data/db       # database files live in a named volume, so they survive container restarts
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

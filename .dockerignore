@@ -1,0 +1,7 @@
+# Keep these out of the image: they are large, rebuilt inside, or secret
+node_modules
+frontend
+.git
+.env
+.env.*
+*.log
